@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Body Transformation Tracker</title>
+    <meta name="description"
+        content="Track your fitness journey with weekly BMI monitoring and body transformation insights">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Background Animation -->
+    <div class="bg-gradient"></div>
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container" id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="20" width="4" height="8" rx="1" fill="url(#gradient1)" />
+                    <rect x="40" y="20" width="4" height="8" rx="1" fill="url(#gradient1)" />
+                    <rect x="12" y="18" width="6" height="12" rx="2" fill="url(#gradient2)" />
+                    <rect x="30" y="18" width="6" height="12" rx="2" fill="url(#gradient2)" />
+                    <rect x="18" y="22" width="12" height="4" rx="1" fill="url(#gradient3)" />
+                    <circle cx="24" cy="24" r="16" stroke="url(#gradient1)" stroke-width="2" opacity="0.3" />
+                    <defs>
+                        <linearGradient id="gradient1" x1="0" y1="0" x2="48" y2="48">
+                            <stop offset="0%" style="stop-color:#00d4ff" />
+                            <stop offset="100%" style="stop-color:#0066ff" />
+                        </linearGradient>
+                        <linearGradient id="gradient2" x1="0" y1="0" x2="48" y2="48">
+                            <stop offset="0%" style="stop-color:#00ff88" />
+                            <stop offset="100%" style="stop-color:#00b8a9" />
+                        </linearGradient>
+                        <linearGradient id="gradient3" x1="0" y1="0" x2="48" y2="48">
+                            <stop offset="0%" style="stop-color:#ff6b00" />
+                            <stop offset="100%" style="stop-color:#ff0844" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1 class="logo-text">Gym<span>Track</span></h1>
+                <div class="logo-tagline">BODY TRANSFORMATION</div>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <div class="user-avatar" id="userAvatar"></div>
+                <span class="user-name" id="userName"></span>
+                <button class="btn-icon" id="logoutBtn" title="Logout">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Auth Screen -->
+        <div class="auth-screen" id="authScreen">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2 id="authTitle">Welcome Back</h2>
+                    <p id="authSubtitle">Track your transformation journey</p>
+                </div>
+
+                <form id="authForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="authName">Full Name</label>
+                        <input type="text" id="authName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="authEmail">Email</label>
+                        <input type="email" id="authEmail" placeholder="your.email@example.com" required>
+                    </div>
+                    <div id="signupFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="authAge">Age</label>
+                            <input type="number" id="authAge" placeholder="25" min="1" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label for="authGender">Gender</label>
+                            <select id="authGender">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
+                </form>
+
+                <div class="auth-toggle">
+                    <span id="toggleText">Don't have an account?</span>
+                    <button type="button" class="btn-link" id="toggleAuthBtn">Sign Up</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Screen -->
+        <div class="main-screen" id="mainScreen" style="display: none;">
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Current BMI</p>
+                        <h3 class="stat-value" id="currentBMI">--</h3>
+                        <span class="stat-badge" id="bmiCategory">Not Recorded</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Entries</p>
+                        <h3 class="stat-value" id="totalEntries">0</h3>
+                        <span class="stat-badge stat-badge-success">Tracked</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">BMI Change</p>
+                        <h3 class="stat-value" id="bmiChange">--</h3>
+                        <span class="stat-badge" id="changeIndicator">--</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Days Active</p>
+                        <h3 class="stat-value" id="daysActive">0</h3>
+                        <span class="stat-badge stat-badge-info">Journey</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add New Entry Section -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Record Weekly Measurement</h2>
+                    <button class="btn-secondary" id="toggleFormBtn">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Add Entry
+                    </button>
+                </div>
+
+                <form id="entryForm" class="entry-form" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entryDate">Date</label>
+                            <input type="date" id="entryDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entryWeight">Weight (kg)</label>
+                            <input type="number" id="entryWeight" placeholder="70.5" step="0.1" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entryHeight">Height (cm)</label>
+                            <input type="number" id="entryHeight" placeholder="175" step="0.1" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="entryNotes">Notes (Optional)</label>
+                        <textarea id="entryNotes" placeholder="e.g., Started new workout routine..."
+                            rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="cancelFormBtn">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Entry</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Progress Chart -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>BMI Progress</h2>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-dot" style="background: #667eea;"></span>
+                            BMI</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="bmiChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Entries History -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Measurement History</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="month">This Month</button>
+                        <button class="filter-btn" data-filter="week">This Week</button>
+                    </div>
+                </div>
+                <div class="entries-list" id="entriesList">
+                    <div class="empty-state">
+                        <svg width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M40 10v60M10 40h60" />
+                        </svg>
+                        <h3>No entries yet</h3>
+                        <p>Start tracking your transformation by adding your first measurement</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AI Fitness Chatbot -->
+    <button class="chat-fab" id="chatFab" title="AI Fitness Coach">
+        <span class="chat-fab-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+        </span>
+        <span class="chat-fab-label">AI Coach</span>
+        <span class="chat-fab-pulse"></span>
+    </button>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">🤖</div>
+                <div>
+                    <div class="chat-title">FitAI Coach</div>
+                    <div class="chat-status"><span class="status-dot"></span> Always Online</div>
+                </div>
+            </div>
+            <button class="chat-close-btn" id="chatCloseBtn">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-suggestions" id="chatSuggestions">
+            <button class="suggestion-chip" data-msg="Give me a muscle building plan">💪 Muscle Plan</button>
+            <button class="suggestion-chip" data-msg="Give me a fat loss plan">🔥 Fat Loss Plan</button>
+            <button class="suggestion-chip" data-msg="Give me a beginner gym plan">🏋️ Beginner Plan</button>
+            <button class="suggestion-chip" data-msg="Give me a stamina plan">⚡ Stamina Plan</button>
+            <button class="suggestion-chip" data-msg="Give me a home workout plan">🏠 Home Plan</button>
+            <button class="suggestion-chip" data-msg="What is my BMI?">📊 My BMI</button>
+            <button class="suggestion-chip" data-msg="How much protein do I need?">🍗 Protein</button>
+            <button class="suggestion-chip" data-msg="Give me a weight gain plan">🍽️ Weight Gain</button>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask your fitness question..."
+                autocomplete="off">
+            <button class="chat-send-btn" id="chatSendBtn">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="chatbot.js"></script>
+</body>
+
+</html>
